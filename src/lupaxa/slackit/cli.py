@@ -39,60 +39,19 @@ def _program_name(argv0: str) -> str:
 
 def build_parser() -> argparse.ArgumentParser:
     """Build the ``slackit`` argument parser."""
-    parser = argparse.ArgumentParser(
-        description="Send a Slack message through an incoming webhook.",
-    )
-    parser.add_argument(
-        "-w",
-        "--webhook",
-        default=None,
-        metavar="URL",
-        help="Slack incoming webhook URL (overrides the profile)",
-    )
-    parser.add_argument(
-        "-p",
-        "--profile",
-        default=None,
-        metavar="NAME",
-        help="Profile name in the config file",
-    )
-    parser.add_argument(
-        "--config",
-        default=None,
-        metavar="PATH",
-        help="Config file (default: ~/.slackit.yml)",
-    )
+    parser = argparse.ArgumentParser(description="Send a Slack message through an incoming webhook.")
+    parser.add_argument("-w", "--webhook", default=None, metavar="URL", help="Slack incoming webhook URL (overrides the profile)")
+    parser.add_argument("-p", "--profile", default=None, metavar="NAME", help="Profile name in the config file")
+    parser.add_argument("--config", default=None, metavar="PATH", help="Config file (default: ~/.slackit.yml)")
     parser.add_argument("-u", "--username", default=None, help="Display name")
-    parser.add_argument(
-        "-c",
-        "--channel",
-        default=None,
-        help="Channel, such as #testing",
-    )
-    parser.add_argument(
-        "-i",
-        "--icon-emoji",
-        dest="icon_emoji",
-        default=None,
-        help="Icon emoji, such as :robot_face:",
-    )
-    parser.add_argument(
-        "-T",
-        "--timeout",
-        type=_positive_timeout,
-        default=None,
-        metavar="SECONDS",
-        help=f"Request timeout in seconds (default: {DEFAULT_TIMEOUT:g})",
-    )
+    parser.add_argument("-c", "--channel", default=None, help="Channel, such as #testing")
+    parser.add_argument("-i", "--icon-emoji", dest="icon_emoji", default=None, help="Icon emoji, such as :robot_face:")
+    parser.add_argument("-T", "--timeout", type=_positive_timeout, default=None, metavar="SECONDS", help=f"Request timeout in seconds (default: {DEFAULT_TIMEOUT:g})")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("-t", "--text", help="Message text")
     mode.add_argument("-a", "--attachment", help="Attachment JSON object")
     mode.add_argument("-b", "--blocks", help="Block Kit JSON")
-    mode.add_argument(
-        "--validate",
-        action="store_true",
-        help="Send a validation message to #general",
-    )
+    mode.add_argument("--validate", action="store_true", help="Send a validation message to #general")
     parser.add_argument("--version", action="version", version=get_version())
     return parser
 
@@ -108,21 +67,9 @@ def main(argv: list[str] | None = None) -> int:
     config_path = Path(args.config).expanduser() if args.config else None
     try:
         settings = resolve_settings(
-            profile_name=args.profile,
-            config_path=config_path,
-            webhook_url=args.webhook,
-            username=args.username,
-            channel=args.channel,
-            icon_emoji=args.icon_emoji,
-            timeout=args.timeout,
+            profile_name=args.profile, config_path=config_path, webhook_url=args.webhook, username=args.username, channel=args.channel, icon_emoji=args.icon_emoji, timeout=args.timeout
         )
-        client = Slackit(
-            settings.webhook_url,
-            username=settings.username,
-            channel=settings.channel,
-            icon_emoji=settings.icon_emoji,
-            timeout=settings.timeout,
-        )
+        client = Slackit(settings.webhook_url, username=settings.username, channel=settings.channel, icon_emoji=settings.icon_emoji, timeout=settings.timeout)
         if args.validate:
             if not client.validate():
                 print(f"{_program_name(sys.argv[0])}: invalid webhook URL", file=sys.stderr)

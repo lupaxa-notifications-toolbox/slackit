@@ -72,14 +72,7 @@ def load_profile(name: str, path: Path | None = None) -> Profile:
 
 
 def resolve_settings(
-    *,
-    profile_name: str | None,
-    config_path: Path | None,
-    webhook_url: str | None,
-    username: str | None,
-    channel: str | None,
-    icon_emoji: str | None,
-    timeout: float | None,
+    *, profile_name: str | None, config_path: Path | None, webhook_url: str | None, username: str | None, channel: str | None, icon_emoji: str | None, timeout: float | None
 ) -> ResolvedSettings:
     """Merge CLI values over an optional profile.
 
